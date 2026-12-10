@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PEEP explainer (9:16 motion graphic)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:540px;height:960px;overflow:hidden;background:#000}
+  #stage{
+    position:relative;width:540px;height:960px;overflow:hidden;
+    background-color:#efe4c8;
+    background-image:
+      linear-gradient(rgba(70,60,40,.20) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(70,60,40,.20) 1px,transparent 1px);
+    background-size:15px 15px;
+    font-family:'Liberation Sans',Arial,Helvetica,sans-serif;
+  }
+  #grain{position:absolute;inset:0;opacity:.55;mix-blend-mode:multiply;pointer-events:none;
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .15  0 0 0 .55 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");}
+  #vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(90,70,30,.16) 100%);}
+  #lungs{position:absolute;left:14px;top:104px;width:300px;height:340px;overflow:visible}
+  #card{position:absolute;left:290px;top:122px;width:220px;height:244px;overflow:visible}
+  #txt{position:absolute;left:24px;top:470px;width:450px;height:240px}
+  .ln{position:absolute;left:0;width:450px;height:78px;opacity:0}
+  .ln .inner{position:absolute;left:0;bottom:0;width:450px;height:78px;transform-origin:left bottom}
+  .ln .tx{position:absolute;left:0;bottom:2px;line-height:1;white-space:nowrap;
+    font-weight:700;letter-spacing:-0.02em;color:#111;-webkit-text-stroke:1.4px #111;
+    transform:scaleX(.84);transform-origin:left bottom}
+  .ln .hl{position:absolute;bottom:7px;left:-6px;background:#e3ec62;transform-origin:left center;transform:skewX(-6deg)}
+  .ln svg.ul{position:absolute;left:0;bottom:0;width:450px;height:9px;overflow:visible}
+  #cap{position:absolute;left:50%;top:772px;transform:translateX(-50%);
+    background:rgba(24,24,24,.93);color:#fff;font-weight:700;font-size:30px;line-height:1;
+    padding:11px 22px 12px;border-radius:14px;white-space:nowrap;opacity:0;letter-spacing:-0.005em}
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="lungs" viewBox="0 0 300 340"></svg>
+  <svg id="card" viewBox="0 0 220 244"></svg>
+  <div id="txt"></div>
+  <div id="cap"></div>
+  <div id="vig"></div>
+  <div id="grain"></div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ helpers */
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,x)=>a+(b-a)*x;
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+const easeOutCubic=x=>1-Math.pow(1-clamp(x),3);
+const easeOutBack=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const rgb=c=>c.startsWith('#')?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):c.match(/\d+/g).map(Number);
+const mix=(a,b,x)=>{const A=rgb(a),B=rgb(b);return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],clamp(x)))).join(',')+')'};
+
+/* ------------------------------------------------------------- script/timing */
+const DURATION=26.6;
+const BLOCKS=[
+  {t1:1.25, lines:[{s:'PEEP',t:0.35,hl:1,max:88}]},
+  {t1:9.2,  lines:[{s:'positive',t:1.3},{s:'end-expiratory',t:1.9},{s:'pressure',t:3.0}]},
+  {t1:12.9, lines:[{s:'never falls',t:9.5},{s:'back to',t:10.8},{s:'zero',t:11.5,hl:1}]},
+  {t1:16.1, lines:[{s:'keeps',t:13.9},{s:'alveoli',t:14.5},{s:'open',t:15.1,hl:1}]},
+  {t1:19.8, lines:[{s:'prevents',t:16.4},{s:'atelectasis',t:17.0,hl:1},{s:'+ oxygenation',t:18.1}]},
+  {t1:21.7, lines:[{s:'too little',t:20.0},{s:'lungs collapse',t:20.8,hl:1}]},
+  {t1:23.9, lines:[{s:'too much',t:21.8},{s:'venous return',t:22.6,hl:1}]},
+  {t1:99,   lines:[{s:'PEEP',t:24.1,hl:1,max:88},{s:'keeps lungs',t:24.8},{s:'open',t:25.3}]},
+];
+const CAPS=[
+  [0.3,1.9,'PEEP stands for positive'],
+  [1.9,3.8,'end-expiratory pressure'],
+  [4.0,5.6,'It’s the pressure we keep'],
+  [5.6,7.2,'in the airway at'],
+  [7.2,9.0,'the end of exhalation,'],
+  [9.4,11.0,'so it never falls'],
+  [11.0,12.7,'back to zero.'],
+  [13.0,14.6,'That baseline keeps'],
+  [14.6,16.1,'alveoli open,'],
+  [16.3,17.8,'prevents atelectasis,'],
+  [17.8,19.7,'and improves oxygenation.'],
+  [20.0,20.8,'Too little?'],
+  [20.8,21.7,'Lungs collapse.'],
+  [21.7,22.7,'Too much?'],
+  [22.7,23.9,'Venous return falls.'],
+  [24.1,26.6,'PEEP keeps the lungs open.'],
+];
+window.DURATION=DURATION;
+window.SFX_TIMES={pops:BLOCKS.flatMap(b=>b.lines.map(l=>l.t)),whooshes:BLOCKS.map(b=>b.t1).filter(t=>t<90)};
+
+/* PEEP level over time (cmH2O): none -> 5 -> 0 (too little) -> 15 (too much) -> 5 */
+const PEEP_KEYS=[[0,0],[10.0,0],[12.0,5],[20.0,5],[20.8,0],[21.7,0],[22.7,15],[23.9,15],[24.8,5],[999,5]];
+function peepAt(t){
+  for(let i=0;i<PEEP_KEYS.length-1;i++){
+    const [a,va]=PEEP_KEYS[i],[b,vb]=PEEP_KEYS[i+1];
+    if(t>=a&&t<b)return lerp(va,vb,smooth((t-a)/(b-a)));
+  }
+  return 5;
+}
+const T_START=0.8,T_BREATH=3.0;
+function f(tau){ if(tau<1.0)return tau*tau*(3-2*tau); if(tau<1.3)return 1; return Math.exp(-(tau-1.3)/0.28); }
+function breath(t){ return t<T_START?0:f((t-T_START)%T_BREATH); }
+
+/* ------------------------------------------------------------------- lungs */
+const lungs=document.getElementById('lungs');
+const lungsWrap=el('g',{},lungs);
+// ventilator hoses (corrugated)
+const hoseGroup=el('g',{},lungsWrap);
+['M104,40 C170,33 235,30 296,28','M104,56 C170,49 235,46 296,44'].forEach(d=>{
+  el('path',{d,fill:'none',stroke:'#4f84a8','stroke-width':13,'stroke-linecap':'round'},hoseGroup);
+  el('path',{d,fill:'none',stroke:'#b6dcf1','stroke-width':9,'stroke-linecap':'round'},hoseGroup);
+  el('path',{d,fill:'none',stroke:'#5b8fb0','stroke-width':9,'stroke-dasharray':'1.6 3.4','stroke-linecap':'butt',opacity:.75},hoseGroup);
+});
+// elbow connector + trachea / ETT
+el('rect',{x:90,y:30,width:24,height:36,rx:9,fill:'#b6dcf1',stroke:'#4f84a8','stroke-width':2.2},lungsWrap);
+el('rect',{x:87,y:62,width:26,height:98,rx:5,fill:'#c9e6f5',stroke:'#4f84a8','stroke-width':2.2},lungsWrap);
+el('rect',{x:93,y:44,width:14,height:116,rx:3,fill:'#fffbe8',stroke:'#7aa9c6','stroke-width':1.6},lungsWrap);
+for(let y=70;y<156;y+=9)el('line',{x1:87,x2:93,y1:y,y2:y,stroke:'#4f84a8','stroke-width':1.6},lungsWrap);
+for(let y=70;y<156;y+=9)el('line',{x1:107,x2:113,y1:y,y2:y,stroke:'#4f84a8','stroke-width':1.6},lungsWrap);
+
+// breathing group (lobes + bronchial tree + alveoli)
+const CX=100,CY=240;
+const breathG=el('g',{},lungsWrap);
+const lobeL=el('path',{d:'M92,140 C56,134 14,180 9,242 C5,294 14,326 52,330 C88,334 98,306 98,270 L98,172 C98,154 96,146 92,140 Z','stroke-width':2.4,'stroke-linejoin':'round'},breathG);
+const lobeR=el('path',{d:'M108,140 C144,134 186,180 191,242 C195,294 186,326 148,330 C112,334 102,306 102,270 L102,172 C102,154 104,146 108,140 Z','stroke-width':2.4,'stroke-linejoin':'round'},breathG);
+// soft highlight on lobes
+const shineL=el('path',{d:'M30,215 C32,190 48,172 64,164','fill':'none',stroke:'#fff','stroke-width':4,'stroke-linecap':'round',opacity:.35},breathG);
+const shineR=el('path',{d:'M170,215 C168,190 152,172 136,164','fill':'none',stroke:'#fff','stroke-width':4,'stroke-linecap':'round',opacity:.35},breathG);
+
+const segs=[],terms=[];
+function branch(x,y,ang,len,w,depth,seed){
+  const r=ang*Math.PI/180,x2=x+Math.sin(r)*len,y2=y+Math.cos(r)*len;
+  segs.push({x,y,x2,y2,w});
+  if(depth>0){
+    const spread=17+depth*3;
+    branch(x2,y2,ang-spread+seed*4,len*.72,w*.72,depth-1,-seed);
+    branch(x2,y2,ang+spread+seed*4,len*.72,w*.72,depth-1,-seed);
+  }else terms.push([x2,y2,ang]);
+}
+branch(100,158,-24,38,9,3,1);
+// mirror for the other side
+const segsM=segs.map(s=>({x:200-s.x,y:s.y,x2:200-s.x2,y2:s.y2,w:s.w}));
+const termsM=terms.map(t=>[200-t[0],t[1],-t[2]]);
+const treeG=el('g',{},breathG);
+[segs,segsM].forEach(arr=>{
+  arr.forEach(s=>el('line',{x1:s.x,y1:s.y,x2:s.x2,y2:s.y2,stroke:'#4f84a8','stroke-width':s.w+2.6,'stroke-linecap':'round'},treeG));
+  arr.forEach(s=>el('line',{x1:s.x,y1:s.y,x2:s.x2,y2:s.y2,stroke:'#c3e3f4','stroke-width':s.w,'stroke-linecap':'round'},treeG));
+  arr.forEach(s=>el('line',{x1:s.x,y1:s.y,x2:s.x2,y2:s.y2,stroke:'#4f84a8','stroke-width':s.w,'stroke-dasharray':'1.2 3.2','stroke-linecap':'butt',opacity:.7},treeG));
+});
+// alveoli (3 sacs per terminal bronchiole)
+const alv=[];
+[...terms,...termsM].forEach(([x,y,ang],i)=>{
+  const a=ang*Math.PI/180,ox=Math.sin(a),oy=Math.cos(a);
+  [[0,5,0],[-5.5,2,1],[5.5,2,2]].forEach(([dx,dy],k)=>{
+    const cx=x+ox*6+dx*(1-Math.abs(ox)*.4),cy=y+oy*6+dy+3;
+    const c=el('circle',{cx,cy,r:5,'stroke-width':1.3},breathG);
+    alv.push({c,r0:4.6+((i+k)%3)*.5});
+  });
+});
+// cuff
+const cuff=el('circle',{cx:100,cy:96,r:13,fill:'#d9e24f',stroke:'#aeb82c','stroke-width':1.8},lungsWrap);
+// airway callout (ripples + label)
+const ripples=[0,1,2].map(()=>el('circle',{cx:100,cy:100,r:10,fill:'none',stroke:'#d9412e','stroke-width':3},lungsWrap));
+const callout=el('g',{},lungsWrap);
+el('line',{x1:62,y1:96,x2:84,y2:98,stroke:'#d9412e','stroke-width':3,'stroke-linecap':'round'},callout);
+el('polygon',{points:'88,98 77,91 78,104',fill:'#d9412e'},callout);
+const coT=el('text',{x:8,y:86,'font-size':19,'font-weight':700,'font-style':'italic',fill:'#d9412e'},callout);coT.textContent='airway';
+
+/* -------------------------------------------------------------------- card */
+const card=document.getElementById('card');
+const cardWrap=el('g',{},card);
+el('rect',{x:2,y:2,width:216,height:240,rx:16,fill:'#fffdf5',stroke:'#111','stroke-width':3.5},cardWrap);
+const cap0=el('text',{x:15,y:24,'font-size':10.5,'font-weight':700,fill:'#8a8577'},cardWrap);cap0.textContent='airway pressure';
+const Z=186,PX=5.6,X0=14,X1=194,W=5.0;
+const zeroLine=el('line',{x1:10,x2:210,y1:Z,y2:Z,stroke:'#111','stroke-width':2.4,'stroke-dasharray':'6 5'},cardWrap);
+const zeroTxt=el('text',{x:16,y:Z+27,'font-size':20,'font-weight':700,fill:'#111'},cardWrap);zeroTxt.textContent='zero';
+const clipId='cclip';
+const defs=el('defs',{},card);
+const cp=el('clipPath',{id:clipId},defs);el('rect',{x:8,y:30,width:204,height:Z+9-30},cp);
+const traceG=el('g',{'clip-path':'url(#'+clipId+')'},cardWrap);
+const trace=el('path',{fill:'none',stroke:'#111','stroke-width':3.3,'stroke-linecap':'round','stroke-linejoin':'round'},traceG);
+const head=el('circle',{r:4.8,fill:'#111'},cardWrap);
+// end-of-exhalation marker
+const eeG=el('g',{},cardWrap);
+const eeRing=el('circle',{r:8,fill:'none',stroke:'#d9412e','stroke-width':3},eeG);
+const eeTick=el('line',{stroke:'#d9412e','stroke-width':2.5,'stroke-linecap':'round'},eeG);
+const eeTxt=el('text',{'font-size':12.5,'font-weight':700,fill:'#d9412e','text-anchor':'middle','paint-order':'stroke',stroke:'#fffdf5','stroke-width':4},eeG);eeTxt.textContent='end of exhalation';
+// PEEP bracket
+const brG=el('g',{},cardWrap);
+const brLine=el('line',{x1:206,x2:206,stroke:'#d9412e','stroke-width':2.6},brG);
+const brTop=el('polygon',{fill:'#d9412e'},brG);
+const brBot=el('polygon',{fill:'#d9412e'},brG);
+const brTxt=el('text',{x:199,'font-size':15,'font-weight':700,fill:'#d9412e','text-anchor':'end','paint-order':'stroke',stroke:'#fffdf5','stroke-width':5},brG);
+
+/* -------------------------------------------------------------------- text */
+const txt=document.getElementById('txt');
+const measure=document.createElement('canvas').getContext('2d');
+const LH=78,MAXW=438;
+const lineEls=[];
+BLOCKS.forEach((b,bi)=>{
+  b.lines.forEach((l,li)=>{
+    measure.font='bold 100px "Liberation Sans"';
+    const w100=measure.measureText(l.s).width-2*l.s.length;      // letter-spacing -0.02em
+    const fs=Math.min(l.max||64,MAXW/(w100/100*.84));
+    const w=w100/100*fs*.84;
+    const ln=document.createElement('div');ln.className='ln';ln.style.top=(li*LH)+'px';
+    const inner=document.createElement('div');inner.className='inner';
+    const hl=document.createElement('span');hl.className='hl';
+    const tx=document.createElement('span');tx.className='tx';tx.textContent=l.s;tx.style.fontSize=fs+'px';
+    if(l.hl){hl.style.width=(w+14)+'px';hl.style.height=(fs*.46)+'px';}else hl.style.display='none';
+    inner.appendChild(hl);inner.appendChild(tx);ln.appendChild(inner);
+    const sv=el('svg',{class:'ul',viewBox:'0 0 450 9',preserveAspectRatio:'none'});
+    const wob=el('path',{d:'M2,4.6 C60,2.6 130,6.4 200,4 S350,5.6 448,4.2',fill:'none',stroke:'#111','stroke-width':4.6,'stroke-linecap':'round'},sv);
+    ln.appendChild(sv);
+    txt.appendChild(ln);
+    lineEls.push({ln,inner,hl,wob,t:l.t,t1:b.t1,li,hasHl:!!l.hl});
+  });
+});
+const cap=document.getElementById('cap');
+
+/* ------------------------------------------------------------------ render */
+function render(t){
+  const peep=peepAt(t),b=breath(t);
+
+  /* intro pops */
+  const popL=easeOutBack(t/0.6),popC=easeOutBack((t-0.2)/0.5);
+  lungsWrap.setAttribute('transform','translate(100,200) scale('+lerp(.6,1,popL)+') translate(-100,-200)');
+  lungsWrap.setAttribute('opacity',clamp(t/0.2));
+  cardWrap.setAttribute('transform','translate(110,122) scale('+lerp(.6,1,popC)+') translate(-110,-122)');
+  cardWrap.setAttribute('opacity',clamp((t-0.2)/0.15));
+
+  /* lungs breathing / PEEP physiology */
+  const base=0.88+0.13*(1-Math.exp(-peep/4))+0.007*Math.max(0,peep-8);
+  const sc=base+0.06*b;
+  breathG.setAttribute('transform','translate('+CX+','+CY+') scale('+sc+') translate('+(-CX)+','+(-CY)+')');
+  const open=Math.max(b,1-Math.exp(-peep/2));
+  const over=clamp((peep-9)/6);
+  const fill=mix(mix('#f2a3b6','#d27c98',(1-open)*.9),'#f8d3dc',over*.8);
+  const stroke=mix('#9e4a63','#d9412e',over);
+  lobeL.setAttribute('fill',fill);lobeR.setAttribute('fill',fill);
+  lobeL.setAttribute('stroke',stroke);lobeR.setAttribute('stroke',stroke);
+  const rf=0.3+0.7*open;
+  alv.forEach(a=>{a.c.setAttribute('r',(a.r0*rf).toFixed(2));
+    a.c.setAttribute('fill',mix('#f8cbd6','#fbe2e8',open));
+    a.c.setAttribute('stroke',mix('#a14a64','#d9412e',over));});
+
+  /* airway callout 5.6 -> 7.2 */
+  const ca=clamp((t-5.6)/0.25)*(1-clamp((t-7.0)/0.25));
+  callout.setAttribute('opacity',ca);
+  ripples.forEach((r,k)=>{
+    const ph=(((t-5.6)/0.9)+k/3)%1;
+    r.setAttribute('r',(12+ph*30).toFixed(1));
+    r.setAttribute('opacity',(ca>0?(1-ph)*.9*ca:0).toFixed(2));
+  });
+  cuff.setAttribute('r',13+(ca>0?Math.sin(t*9)*1.2:0));
+
+  /* pressure trace */
+  const yOf=p=>Z-p*PX, xOf=s=>X0+(s-(t-W))/W*(X1-X0);
+  let d='';
+  const s0=Math.max(T_START,t-W);
+  const n=Math.max(2,Math.ceil((t-s0)*60));
+  for(let i=0;i<=n;i++){
+    const s=s0+(t-s0)*i/n;
+    const p=peepAt(s)+10*breath(s);
+    d+=(i?'L':'M')+xOf(s).toFixed(1)+','+yOf(p).toFixed(1);
+  }
+  trace.setAttribute('d',t>=T_START?d:'');
+  head.setAttribute('cx',X1);head.setAttribute('cy',yOf(peep+10*b));
+  head.setAttribute('opacity',t>=T_START?1:0);
+
+  /* zero-line emphasis 9.4 -> 12.7 */
+  const za=clamp((t-9.3)/0.3)*(1-clamp((t-12.5)/0.3));
+  const pulse=za*(.5+.5*Math.sin((t-9.3)*7));
+  zeroLine.setAttribute('stroke',mix('#111111','#d9412e',pulse));
+  zeroLine.setAttribute('stroke-width',2.4+za*1.8);
+  zeroTxt.setAttribute('fill',mix('#111111','#d9412e',za));
+
+  /* end-of-exhalation marker 7.2 -> 9.0 */
+  const ea=clamp((t-7.2)/0.25)*(1-clamp((t-8.8)/0.25));
+  eeG.setAttribute('opacity',ea);
+  if(ea>0){
+    const tb=T_START+Math.floor((t-T_START)/T_BREATH)*T_BREATH;
+    const x=clamp(xOf(tb),18,190),y=yOf(peepAt(tb));
+    eeRing.setAttribute('cx',x);eeRing.setAttribute('cy',y);
+    eeRing.setAttribute('r',8+Math.sin(t*10)*1.4);
+    const lx=clamp(x,86,150);
+    eeTick.setAttribute('x1',x);eeTick.setAttribute('y1',y+9);eeTick.setAttribute('x2',lx);eeTick.setAttribute('y2',Z+17);
+    eeTxt.setAttribute('x',lx);eeTxt.setAttribute('y',Z+31);
+  }
+
+  /* PEEP bracket */
+  const ba=clamp((peep-0.4)/1.2);
+  brG.setAttribute('opacity',ba);
+  if(ba>0){
+    const yb=yOf(peep);
+    brLine.setAttribute('y1',yb+3);brLine.setAttribute('y2',Z-3);
+    brTop.setAttribute('points','206,'+(yb-1)+' 201,'+(yb+8)+' 211,'+(yb+8));
+    brBot.setAttribute('points','206,'+(Z+1)+' 201,'+(Z-8)+' 211,'+(Z-8));
+    brTxt.setAttribute('y',(Z+yb)/2+5);
+    brTxt.textContent='PEEP '+Math.round(peep);
+  }
+
+  /* kinetic type */
+  lineEls.forEach(L=>{
+    const a=t-L.t;
+    if(a<0){L.ln.style.opacity=0;return;}
+    const p=easeOutBack(a/0.28);
+    const e=clamp((t-L.t1-L.li*0.05)/0.22);
+    L.ln.style.opacity=(clamp(a/0.08)*(1-e)).toFixed(3);
+    L.ln.style.transform='translateX('+(-e*46)+'px)';
+    L.inner.style.transform='translateY('+((1-p)*30)+'px) scale('+(1+(1-p)*.1)+')';
+    const u=easeOutCubic((a-0.1)/0.38);
+    L.wob.parentNode.style.clipPath='inset(0 '+((1-u)*100)+'% 0 0)';
+    if(L.hasHl)L.hl.style.transform='skewX(-6deg) scaleX('+easeOutCubic((a-0.12)/0.3)+')';
+  });
+
+  /* captions */
+  let cur=null;CAPS.forEach(c=>{if(t>=c[0]&&t<c[1])cur=c;});
+  if(cur){
+    cap.textContent=cur[2];
+    const q=easeOutBack((t-cur[0])/0.16);
+    cap.style.opacity=clamp((t-cur[0])/0.06);
+    cap.style.transform='translateX(-50%) scale('+lerp(.9,1,q)+')';
+  }else cap.style.opacity=0;
+}
+window.render=render;
+const q=new URLSearchParams(location.search).get('t');
+render(q?parseFloat(q):0);
+</script>
+</body>
+</html>

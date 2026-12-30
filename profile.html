@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dr. Davin Khoeurn</title>
+<meta name="claude:search" content="Professional profile page for Dr. Davin Khoeurn, Pulmonology Resident. Shows a portrait, a short introduction, the Medical Study app, and places for training, interests and contact details. Also a doctor portfolio or online CV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Colours taken from the coat: navy embroidery, red underline, blue tie.
+   Layout: name beside portrait, then a CV-style record (label column + content). */
+:root{
+  --paper:#f5f8fb; --surface:#ffffff; --ink:#14213d; --muted:#4f5d78;
+  --accent:#1f418f; --rule:#c4243a; --panel:#d6e6f1; --trace:#8fb3cf; --line:#d5dee9;
+  --display:"Source Serif 4",Georgia,serif; --body:"Source Sans 3",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1526; --surface:#151e33; --ink:#e8eefa; --muted:#a7b4ce;
+    --accent:#94b4ff; --rule:#ff6b7c; --panel:#213150; --trace:#4c6a94; --line:#2a3754;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1526; --surface:#151e33; --ink:#e8eefa; --muted:#a7b4ce;
+  --accent:#94b4ff; --rule:#ff6b7c; --panel:#213150; --trace:#4c6a94; --line:#2a3754;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--body)}
+.page{max-width:980px;margin:0 auto;padding:24px 20px 56px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:36px;align-items:center}
+h1{margin:0;font:600 clamp(2.4rem,6vw,3.8rem)/1.08 var(--display);text-wrap:balance}
+.role{margin:14px 0 0;font-size:1.3rem;font-weight:600;color:var(--accent);display:inline-block;padding-bottom:6px;border-bottom:3px solid var(--rule)}
+.intro{margin:22px 0 0;max-width:34em;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-block;padding:11px 20px;border-radius:8px;border:1.5px solid var(--accent);color:var(--accent);font-weight:600;text-decoration:none}
+.btn.primary{background:var(--accent);color:var(--surface)}
+.btn:hover{text-decoration:underline}
+a:focus-visible{outline:3px solid var(--rule);outline-offset:3px}
+.portrait{position:relative;background:var(--panel);border-radius:18px;overflow:hidden;padding-top:8px}
+.portrait svg{position:absolute;left:0;right:0;top:12%;width:100%;height:46%}
+.portrait polyline{fill:none;stroke:var(--trace);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.portrait img{position:relative;display:block;width:100%;height:auto}
+main{margin-top:44px}
+section{display:grid;grid-template-columns:210px 1fr;gap:12px 36px;padding:28px 0;border-top:1px solid var(--line)}
+h2{margin:0;font:600 1.3rem/1.3 var(--display)}
+h3{margin:0;font-size:1.1rem}
+section p{margin:0;max-width:62ch}
+.stack{display:flex;flex-direction:column;gap:14px}
+.blank{border:1.5px dashed var(--trace);border-radius:8px;padding:11px 14px;color:var(--muted)}
+.app{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.app p{color:var(--muted);margin:6px 0 10px}
+.app a{color:var(--accent);font-weight:600}
+footer{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.9rem}
+@media (max-width:720px){
+  .hero{grid-template-columns:1fr;gap:22px}
+  .portrait{order:-1;max-width:460px;width:100%;margin:0 auto}
+  section{grid-template-columns:1fr}
+  main{margin-top:30px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div>
+      <h1>Dr. Davin Khoeurn</h1>
+      <p class="role">Pulmonology Resident</p>
+      <p class="intro">Training in respiratory medicine, and building study tools for medical learning.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://drdavin1401.github.io/Medical-study-/">Open Medical Study</a>
+        <a class="btn" href="#contact">Contact</a>
+      </div>
+    </div>
+    <div class="portrait">
+      <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><polyline id="spiro"/></svg>
+      <img src="assets/davin-khoeurn.webp" width="1082" height="953" alt="Dr. Davin Khoeurn smiling, in a white coat with a stethoscope">
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>About</h2>
+      <p>I am a pulmonology resident. Alongside clinical training, I am building Medical Study, an app for revising with questions, cases and mnemonics.</p>
+    </section>
+
+    <section>
+      <h2>Education and training</h2>
+      <div class="stack">
+        <div>
+          <h3>Residency in Pulmonology</h3>
+          <div class="blank">To add: hospital or university, and start year</div>
+        </div>
+        <div class="blank">To add: medical degree, university and graduation year</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Clinical interests</h2>
+      <div class="blank">To add: the areas of respiratory medicine you focus on</div>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <article class="app">
+        <h3>Medical Study</h3>
+        <p>A study app with multiple-choice questions, clinical cases, mnemonics and topic notes, including pulmonology.</p>
+        <a href="https://drdavin1401.github.io/Medical-study-/">Open the app</a>
+      </article>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <div class="blank">To add: professional email, phone or social profile</div>
+    </section>
+  </main>
+
+  <footer>Dr. Davin Khoeurn, Pulmonology Resident</footer>
+</div>
+<script>
+// Volume-time spirogram: quiet breaths, one full breath in and forced breath out, quiet breaths again
+(function(){
+  var pts=[];
+  for(var x=0;x<=600;x+=3){
+    var y;
+    if(x<200) y=120-18*Math.sin(x/50*2*Math.PI);
+    else if(x<260) y=120-100*Math.sin((x-200)/60*Math.PI/2);
+    else if(x<280) y=20;
+    else if(x<400) y=180-160*Math.exp(-(x-280)/24);
+    else if(x<430) y=180-60*(x-400)/30;
+    else y=120-18*Math.sin((x-430)/50*2*Math.PI);
+    pts.push(x+","+y.toFixed(1));
+  }
+  document.getElementById("spiro").setAttribute("points",pts.join(" "));
+})();
+</script>
+</body>
+</html>
